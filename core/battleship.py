@@ -1,7 +1,9 @@
 from random import randint
-
 import customtkinter as ctk
 from icecream import ic
+import sys
+import os
+import subprocess
 
 from core.bot import Bomb, Bot
 from core.colors import Color
@@ -23,12 +25,10 @@ class Settings(ctk.CTkToplevel):
         between_pad = 5
         block_pad = 10
 
-        self.socket_label = ctk.CTkLabel(self, text="Socket")
-        self.socket_label.grid(row=0, column=0, padx=(lr_pad, between_pad), pady=(ud_pad, block_pad), sticky="nsew")
-        self.socket_input = ctk.CTkEntry(self, state="disabled" if game_run else "normal")
-        self.socket_input.grid(row=0, column=1, padx=between_pad, pady=(ud_pad, block_pad), sticky="nsew")
-        self.socket_reload = ctk.CTkButton(self, text=" ", width=30, height=30, command=print, state="disabled" if game_run else "normal")
-        self.socket_reload.grid(row=0, column=2, padx=(between_pad, lr_pad), pady=(ud_pad, block_pad), sticky="nsew")
+        self.logs_label = ctk.CTkLabel(self, text="Logs")
+        self.logs_label.grid(row=0, column=0, padx=(lr_pad, between_pad), pady=(ud_pad, block_pad), sticky="nsew")
+        self.open_logs_button = ctk.CTkButton(self, text="Open logs", command=self.open_logs)
+        self.open_logs_button.grid(row=0, column=1, columnspan=2, padx=(between_pad, lr_pad), pady=(ud_pad, block_pad), sticky="nsew")
 
         self.bot_delay_label = ctk.CTkLabel(self, text="Bot delay")
         self.bot_delay_label.grid(row=1, column=0, padx=(lr_pad, between_pad), pady=block_pad, sticky="nsew")
@@ -44,6 +44,15 @@ class Settings(ctk.CTkToplevel):
 
     def set_bots_delay(self):
         self.set_bots_delay_func(self.bot_delay_spinbox.get())
+
+    def open_logs(self):
+        file_path = "./app.log"
+        if sys.platform == 'win32':
+            os.startfile(file_path)
+        elif sys.platform == 'darwin':  # macOS
+            subprocess.Popen(['open', file_path])
+        else:  # linux variants
+            subprocess.Popen(['xdg-open', file_path])
         
 
 class Battleship(ctk.CTkFrame):
@@ -91,11 +100,13 @@ class Battleship(ctk.CTkFrame):
             
         # -- Variables -- #
         self.game_run = False
-        self.default_bots_delay = 2
+        self.default_bots_delay = 0.5
         self.bots_delay = self.default_bots_delay
         self.selected_rival = 0
         self.turn = True
         self.last_res = Bomb.miss
+
+        ic("Settings initialize")
 
     def change_rival(self, value):
         match value:
@@ -107,6 +118,7 @@ class Battleship(ctk.CTkFrame):
                 self.show_rival_control(True)
                 
         self.selected_rival = 0 if value == "Bot" else 1
+        ic(f"Rival changed to {value}")
         
     def show_rival_control(self, enable:bool):
         if enable:
@@ -123,6 +135,7 @@ class Battleship(ctk.CTkFrame):
         Settings(self.game_run, self.default_bots_delay, self.bots_delay, self.set_bots_delay)
 
     def play_game(self):
+        ic("Game initialize")
         self.last_res = Bomb.miss
         if not self.selected_rival:
             self.users[0].load_random_map()
@@ -138,9 +151,10 @@ class Battleship(ctk.CTkFrame):
         self.play_iter()
 
     def reload(self):
+        ic("Reload initialize")
         for user in self.users:
             user.reload()
-        for rival in self.rivals:
+        for rival in self.rival:
             rival.reload()
         self.label.configure(text="Let's play", fg_color="transparent")
         self.rival_selector.configure(state="normal")
@@ -148,7 +162,7 @@ class Battleship(ctk.CTkFrame):
         self.game_run = False
 
     def play_iter(self, last_res=None, last_pos=None):
-        ic.disable()
+        ic("Iteration of game")
         ic(last_res)
         if all([user.check_alive() for user in self.users]):
             if last_res is not None:

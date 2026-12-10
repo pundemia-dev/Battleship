@@ -76,7 +76,6 @@ class Cell(ctk.CTkButton):
         self.bind("<Button-3>", self.mark) 
     
     def mark(self, _):
-        ic.enable()
         text, text_color = "×", Color.white_dark
         if ic(self.cget("text")) == text:
             text, text_color = " ", Color.gray
@@ -226,13 +225,10 @@ class Ship:
         return (position[0], position[1]) in self.positions
 
     def check_alive(self, not_include_pos=None) -> bool:
-        ic.enable()
         if not_include_pos is not None:
             ic(not_include_pos, self.cells_list[0].position)
-            ic.disable()
             return sum(ic([cell.check_alive() for cell in self.cells_list if cell.position not in not_include_pos]))
         else:
-            ic.disable()
             return sum(ic([cell.check_alive() for cell in self.cells_list]))
 
 class ShipSend:
@@ -288,6 +284,24 @@ class ShipContainer(ctk.CTkFrame):
         self.enable_ship_selector(True)
         if self.hidden:
             self.bombs_enable(False)
+            self.all_mark_button = ctk.CTkButton(self, text="Mark all", command=self.mark_all)
+            self.all_mark_button.grid(row=0, column=1, padx=5, pady=5, sticky="new")
+
+    def mark_all(self):
+        marked_list = []
+        for ship_box in self.ships.values():
+            for ship in ship_box:
+                if not ship.check_alive():
+                    for pos in ship.positions:
+                        for x in range(pos[0]-1, pos[0]+2):
+                            for y in range(pos[1]-1, pos[1]+2):
+                                if x in range(10) and y in range(10):
+                                    marked_list.append((x, y))
+        marked_set = set(marked_list)
+        for x, y in marked_set:
+            cell = self.cell_list[y][x]
+            if cell.cget("text") not in (" ", "󱥸 ", "×"):  # не помечаем уже подбитые
+                cell.mark(print)
 
     def toggle_hidden(self):
         self.hidden = not self.hidden
@@ -315,9 +329,9 @@ class ShipContainer(ctk.CTkFrame):
         # list(map(lambda row: map(lambda cell: cell.ship_mapping(enable), row), self.cell_list))
         self.ship_selector.enable_selector(enable)
         if enable:
-            self.master.master.bind("<BackSpace>", self.toggle_selector_rotation_callback)
+            self.master.master.bind("<r>", self.toggle_selector_rotation_callback)
         else:
-            self.master.master.unbind("<BackSpace>")
+            self.master.master.unbind("<r>")
 
     def ship_on_hover(self, position, enable:bool):
         if self.active_shiptype_selector is not None:
@@ -421,7 +435,6 @@ class ShipContainer(ctk.CTkFrame):
             start_timer(self.bomb_rain, self.bomb_rain_time[position[1]] if not self.hidden else 0, (position[0], position[1]+1), target_position)
 
     def bomb_action(self, position, button_callback = False):
-        ic.disable()
         position = (position[0], position[1])
         self.bomb_rain((position[0], 0), position)
 
@@ -432,14 +445,12 @@ class ShipContainer(ctk.CTkFrame):
         
         # self.cell_list[position[1]][position[0]].bomb_action()
         ic(self.ships)
-        ic.enable()
         for ships in self.ships.values():
             for ship in ships:
                 if ship.is_me(position):
                     # if not ship.check_alive(position):
                     #     ship.always_dead()
                     if button_callback:
-                        ic.enable()
                         ic(self.last_bombed)
                         self.iter_callback(not ship.check_alive(self.last_bombed), self.last_bombed[-1])
                         return
@@ -451,7 +462,6 @@ class ShipContainer(ctk.CTkFrame):
             return -1
 
     def check_alive(self) -> bool:
-        ic.disable()
         ic(self.hidden)
         res = []
         [res.extend(list(map(lambda ship: ship.check_alive(), ships))) for ships in self.ships.values()]

@@ -3,6 +3,7 @@ import socket
 from enum import Enum
 import customtkinter as ctk
 from icecream import ic
+from core.socket_words import AUTH_WORDS
 
 
 class SocketState(str, Enum):
