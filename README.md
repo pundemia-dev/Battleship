@@ -10,20 +10,19 @@ opponent, and local network multiplayer.
 ## Demo
 
 ### 1. Placing ships
-<!-- placeholder: assets/01-placement.gif -->
 ![Placing ships](assets/01-placement.gif)
 
 ### 2. Playing against the bot
-<!-- placeholder: assets/02-bot-game.gif -->
 ![Playing against the bot](assets/02-bot-game.gif)
 
-### 3. Network multiplayer (PvP)
-<!-- placeholder: assets/03-network.gif -->
-![Network multiplayer](assets/03-network.gif)
+### 3. Marking cells (Mark / Mark all)
+![Marking cells](assets/03-mark-all.gif)
 
-### 4. Settings
-<!-- placeholder: assets/04-settings.png -->
-![Settings](assets/04-settings.png)
+### 4. Winning the game
+![Winning the game](assets/04-win.gif)
+
+### 5. Network multiplayer (PvP)
+![Network multiplayer](assets/05-network.gif)
 
 ## Features
 

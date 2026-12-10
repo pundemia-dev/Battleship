@@ -11,3 +11,9 @@ wheels/
 
 # Logs
 *.log
+
+# uv local cache
+.uv-cache/
+
+# Raw demo videos (GIF demos live in assets/)
+assets/raw-videos/
